@@ -10,9 +10,9 @@ const DOKOWANIE = [
   {t: 'Podejdź do portu stacji', say: 'Port stacji jest na jej tylnym końcu, a twój pierścień dokujący na dachu kokpitu. Do portu podchodzisz więc dachem, z dziobem w dół.',
    hint: 'M: widok lotu. W S A D: przesuw, Q i E: obrót. Podejdź na mniej niż 15 m. Czas przyspieszysz klawiszem T.', lot: true, gdy: G => G.poza.odl < 15 && G.poza.odl > 0 && G.poza.bok < 8},
   {t: 'Ustaw dach do portu', say: 'Zatrzaski chwycą tylko statek ustawiony równo: skos do 4°, bok do 8 cm. Zielona oś wychodzi z portu stacji. Pierścień ma na niej leżeć.',
-   hint: 'Q albo E, aż SKOS spadnie poniżej 4°. Potem przesuwaj statek, aż BOK zejdzie poniżej 0,08 m. Shift: krótkie, lekkie pchnięcia.', lot: true, gdy: G => G.poza.skos < 4 && G.poza.bok < .08 && G.poza.odl > 0},
+   hint: 'Q albo E, aż SKOS spadnie poniżej 4°. Potem przesuwaj statek, aż BOK zejdzie poniżej 0,08 m. Zatrzymaj się tak na 2 sekundy. Shift: krótkie, lekkie pchnięcia.', lot: true, trzymaj: 2, gdy: G => G.poza.skos < 4 && G.poza.bok < .08 && G.poza.odl > 0 && Math.abs(G.poza.obrot) < 1 && G.poza.zbl < .3},
   {t: 'Dosuń się i zadokuj', say: 'Dobra prędkość to 0,1 m/s. Powyżej 0,3 m/s pierścienie się odbiją, a poniżej 0,03 m/s zatrzaski się nie zamkną.',
-   hint: 'Lekko pchnij statek w stronę stacji i pilnuj BOK. Zielone liczby mieszczą się w granicach.', lot: true, gdy: G => G.poza.dok === 2},
+   hint: 'Lekko pchnij statek w stronę stacji. BOK poprawiaj klawiszami W i S, a SKOS klawiszami Q i E. Zielone liczby mieszczą się w granicach.', lot: true, gdy: G => G.poza.dok === 2},
 ];
 
 const MISJE = {
@@ -22,7 +22,8 @@ const MISJE = {
     {t: 'Wstaw akumulator', say: 'Czerwone światło bierze prąd z baterii awaryjnej, która starcza na ok. godzinę. Statek potrzebuje prawdziwego źródła.',
      hint: 'W składzie po lewej wybierz AKUMULATOR i kliknij wolne miejsce pod podłogą (na samym dole).', typ: 'battery_1500wh', gdy: jest('battery_1500wh')},
     {t: 'Podłącz go do szyny', say: 'Pomarańczowe linie u góry to szyny prądowe E1 i E2. Biegną przez cały statek i każde urządzenie może się w nie wpiąć.',
-     hint: 'Przeciągnij kabel od pomarańczowego gniazda akumulatora do linii E1. Możesz też kliknąć gniazdo, a potem linię.', typAt: 'battery_1500wh', gdy: G => G.moduly('battery_1500wh').some(m => (m.ports || {}).power === 'E1')},
+     hint: 'Przeciągnij kabel od pomarańczowego gniazda akumulatora do linii E1. Możesz też kliknąć gniazdo, a potem linię.', typAt: 'battery_1500wh', gdy: G => G.moduly('battery_1500wh').some(m => (m.ports || {}).power === 'E1'),
+     pomoc: G => G.moduly('battery_1500wh').some(m => (m.ports || {}).power === 'E2') && 'Akumulator jest w E2, a światło w E1. Przełóż kabel do E1.'},
     {t: 'Włącz akumulator i szynę', say: 'Akumulator ma swój wyłącznik i szyna ma swój. Dopóki jeden z nich jest otwarty, prąd nie płynie.',
      hint: 'Kliknij akumulator i włącz AKUMULATOR. Potem kliknij linię E1 i włącz szynę.', typAt: 'battery_1500wh', at: 'line:E1', gdy: syg('bus.E1.volts', 20)},
     {t: 'Oświetl cały statek', say: 'Każda sekcja ma własny przełącznik. Zimna żarówka przez chwilę bierze dużo więcej prądu niż rozgrzana, więc włączaj je po kolei.',
@@ -48,7 +49,15 @@ const MISJE = {
     {t: 'Żyroskopy i autopilot', say: 'W kosmosie nic samo nie hamuje: raz obrócony statek obraca się dalej. Autopilot na PRĘDK. zatrzyma obrót po puszczeniu drążka, ale musi wiedzieć od żyroskopów, że statek się kręci.',
      hint: 'Oba moduły w szafy, zasilanie z E1, włącz. Po rozpędzeniu żyroskopów (ok. 30 s, T przyspiesza) ustaw autopilot na PRĘDK.', typ: 'gyro_package', typ2: 'autopilot_unit', gdy: kazdy(syg('gyros.ready'), syg('autopilot.active_mode', 1.5, 2.5))},
     ...DOKOWANIE]},
-  dok: {nazwa: 'Dokowanie', opis: 'Gotowy statek 38 m od stacji. Od razu lecisz.', czas: '3 kroki', statek: 'stage_stage4', start: [-38, 3, -20], gotowy: true, kroki: DOKOWANIE},
+  dok: {nazwa: 'Dokowanie', opis: 'Gotowy statek 26 m od portu. Od razu lecisz.', czas: '3 kroki', statek: 'stage_stage4', start: [-38, 3, -20], gotowy: true, kroki: DOKOWANIE},
+  awaria: {nazwa: 'Zacięta dysza', opis: 'W drodze do stacji jedna dysza otwiera się i nie chce się zamknąć.', czas: '7 kroków', statek: 'stage_stage4', start: [-38, 3, -20], gotowy: true, kroki: [
+    {t: 'Leć w stronę stacji', say: 'Zwykłe podejście do portu, 26 metrów. Statek jest sprawny, a butla pełna.', hint: 'D rozpędza statek w prawo. Podejdź na mniej niż 23 m.', lot: true, gdy: G => G.poza.odl < 23},
+    {t: 'Dysza się nie zamyka', say: 'Zawór jednej z dysz zaciął się w pozycji otwartej. Ucieka azot, a statek sam przyspiesza. Przełącznik sterownika nie pomoże, bo zawór już go nie słucha.',
+     hint: 'Odetnij gaz: M, moduł REDUKTOR, wyłącz REDUKTOR.', typAt: 'regulator_15bar', psuj: ['thruster.q_top:-X', 'stuck_open'], gdy: syg('node.G2.bar', -1, 3)},
+    {t: 'Znajdź i wymień blok', say: 'Bez gazu dysza ucichła, ale statek leci dalej z tą prędkością, którą mu nadała. Usterka jest w jednym z czterech bloków na zewnątrz kadłuba.',
+     hint: 'Klikaj bloki DYSZE i sprawdzaj je testerem. Zepsuty wymień na nową część.', typAt: 'rcs_quad', gdy: G => G.zepsute && G.usterki('q_top') === ''},
+    {t: 'Puść gaz z powrotem', say: 'Teraz sprawdź naprawę. Jeśli dysza dalej jest zacięta, usłyszysz ją od razu.', hint: 'Moduł REDUKTOR: włącz REDUKTOR.', typAt: 'regulator_15bar', gdy: syg('node.G2.bar', 12)},
+    ...DOKOWANIE]},
   wolna: {nazwa: 'Swobodna budowa', opis: 'Statek z powietrzem, chłodzeniem i zapasowym prądem. Przebudowuj go i psuj.', czas: 'bez celu', statek: 'stage_build', start: [-38, 3, -20], gotowy: true, kroki: []},
 };
 

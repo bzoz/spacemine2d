@@ -3,7 +3,7 @@ const GWIAZDY = Array.from({length: 260}, (_, i) => { const r = n => { const x =
 
 function rysujLot(c, w, h, G, maly) {
   const p = G.poza, port = {x: p.portX, z: p.portZ};
-  const cx0 = (p.x + port.x) / 2, cz0 = (p.z + port.z) / 2, roz = Math.max(16, Math.abs(p.x - port.x) + 15, (Math.abs(p.z - port.z) + 13) * w / h);
+  const cx0 = (p.x + port.x) / 2 + 3, cz0 = (p.z + port.z) / 2, roz = Math.max(20, Math.abs(p.x - port.x) + 22, (Math.abs(p.z - port.z) + 13) * w / h);
   const s = Math.min(70, w / roz) * (maly ? 1 : G.zoom);
   const k = G.kamera; const g = k.gotowa ? .12 : 1; k.x += (cx0 - k.x) * g; k.z += (cz0 - k.z) * g; k.gotowa = true;
   const X = x => w / 2 + (x - k.x) * s, Y = z => h / 2 - (z - k.z) * s;
@@ -63,8 +63,8 @@ function statekWLocie(c, X, Y, s, G) {
 
 function przyrzady(c, w, h, G) {
   const p = G.poza, wol = p.dok === 0, blisko = p.odl < 40, W = 232, x = w - W - 12; let y = 14;
-  const wi = [['PORT', p.odl.toFixed(p.odl < 10 ? 2 : 1) + ' m', null], ['BOK', p.bok.toFixed(2) + ' m', p.bok < .08], ['SKOS', p.skos.toFixed(1) + '°', p.skos < 4], ['ZBLIŻANIE', p.zbl.toFixed(2) + ' m/s', p.zbl >= .03 && p.zbl <= .3], ['OBRÓT', p.obrot.toFixed(1) + ' °/s', Math.abs(p.obrot) < 1], ['AZOT', G.azot() == null ? 'brak' : G.azot().toFixed(0) + ' bar', G.azot() == null || G.azot() < 35 ? false : null]];
+  const wi = [['PORT', p.odl < -.05 ? 'za portem' : Math.abs(p.odl).toFixed(p.odl < 10 ? 2 : 1) + ' m', p.odl < -.05 ? false : null], ['BOK', p.bok.toFixed(2) + ' m', p.bok < .08], ['SKOS', p.skos.toFixed(1) + '°', p.skos < 4], ['ZBLIŻANIE', p.zbl.toFixed(2) + ' m/s', !wol || (p.zbl >= .03 && p.zbl <= .3)], ['OBRÓT', p.obrot.toFixed(1) + ' °/s', Math.abs(p.obrot) < 1], ['AZOT', G.azot() == null ? 'brak' : G.azot().toFixed(0) + ' bar', G.azot() == null || G.azot() < 35 ? false : null]];
   c.fillStyle = '#0b1016d8'; c.beginPath(); c.roundRect(x, y, W, wi.length * 25 + 14, 6); c.fill(); y += 25;
   for (const [n, t, ok] of wi) { c.font = '14px Bahnschrift, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#98a2ab'; c.fillText(n, x + 14, y); c.textAlign = 'right'; c.font = '600 17px Bahnschrift, sans-serif'; c.fillStyle = ok == null ? '#e6e2d6' : ok ? '#7fce8a' : blisko || n === 'AZOT' ? '#f2a93b' : '#e6e2d6'; c.fillText(t, x + W - 14, y); y += 25; }
-  if (!wol) { c.textAlign = 'center'; c.font = '600 24px Bahnschrift, sans-serif'; c.fillStyle = '#7fce8a'; c.fillText(p.dok === 1 ? 'Zatrzaski chwyciły. Pierścień ściąga statek.' : 'Połączenie sztywne', w / 2, 70); }
+  if (!wol) { c.textAlign = 'center'; c.font = '600 24px Bahnschrift, sans-serif'; c.fillStyle = '#7fce8a'; c.fillText(p.dok === 1 ? 'Zatrzaski chwyciły. Pierścień ściąga statek.' : 'Połączenie sztywne', w / 2, 96); }
 }

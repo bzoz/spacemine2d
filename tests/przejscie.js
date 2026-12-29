@@ -35,8 +35,9 @@
     await P.zdjecie('build/k15.png');
     await P.klawisz('KeyM', 50); await P.klawisz('KeyD', 1500); const v = await P.js('[G.poza.vx,G.poza.vz,G.lotDuzy]'); console.log('po D', v); if (!(v[0] > .05)) throw new Error('D nie pcha');
     await P.klawisz('KeyE', 1200); console.log('kąt', await P.js('G.poza.kat*57.3')); await P.zdjecie('build/k16.png');
-    await P.js(`S.item('ap1:mode',0);S.place(-14,2.38,-90)`); await dalej(await krok(), 5000); await dalej(await krok(), 8000);
-    await P.klawisz('KeyD', 2200); await P.klawisz('KeyT', 30); await dalej(await krok(), 25000); await P.zdjecie('build/k18.png'); console.log(await P.js(`document.getElementById('misja').textContent`));
+    await P.js(`S.item('ap1:mode',0);S.place(-14,2.38,-90)`); await dalej('Podejdź do portu stacji', 5000); await dalej('Ustaw dach do portu', 12000);
+    await P.klawisz('KeyD', 2200); console.log('po D', await P.js('[G.poza.vx,G.poza.vz,G.tempo,G.azot(),S.get("node.G2.bar"),S.get("rcs.group.A.cold"),[...klaw].join()]')); await P.klawisz('KeyT', 30); await dalej('Dosuń się i zadokuj', 25000); await P.zdjecie('build/k18.png'); console.log(await P.js(`document.getElementById('misja').textContent`));
+    await dom('#pasek .przyc', 'Odcumuj'); if (!await P.az('G.poza.dok===0&&G.poza.odl>.3', 15000)) throw new Error('nie odcumował'); console.log('ok odcumowanie');
   } catch (e) { kod = 1; console.log('BŁĄD', e.message, '| krok:', await krok()); await P.zdjecie('build/blad.png'); }
   if (P.bledy.length) { kod = 1; console.log(P.bledy); } await P.koniec(); process.exit(kod);
 })();

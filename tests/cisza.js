@@ -1,0 +1,11 @@
+// Podpowiedzi, gdy dysze milczą, i wymiana bloku dysz na właściwą rurę.
+(async () => { const P = await require('./przegladarka.js')({misja: 'wolna'}); let kod = 0; const kom = () => P.js(`document.getElementById('komunikat').textContent`);
+  const spr = async (n, zmien, oczek, cofnij) => { await P.js(zmien); await P.spij(400); await P.klawisz('KeyD', 1300); const t = await kom(); const st = await P.js('[G.zegar.toFixed(1),[...klaw].join(),G.poza.dok,G.poza.dysze.filter(d=>d>0).length,G.poza.vx.toFixed(2),document.hasFocus()].join(" ")'); if (!t.includes(oczek)) console.log(st); const ok = t.includes(oczek); console.log(ok ? 'ok' : 'ŹLE', n, '|', t); if (!ok) kod = 1; await P.js(cofnij); await P.spij(300); await P.js(`document.getElementById('komunikat').textContent=''`); };
+  try { await P.az(`!!(window.G&&G.poza)&&document.getElementById('start').style.display==='none'`, 40000);
+    await spr('sterownik wyłączony', `S.item('drv1:power',0)`, 'wyłączony', `S.item('drv1:power',1)`);
+    await spr('bez kabla', `odepnij('drv1','power')`, 'nie jest podłączony', `przebuduj(()=>{G.modul('drv1').ports={power:'E1'}})`);
+    await spr('pierścień', `S.item('drv1:ring',0)`, 'WŁĄCZONY', `S.item('drv1:ring',1)`);
+    await spr('reduktor zamknięty', `S.item('reg1:shutoff',0);S.stick(0,0,0,1);S.set('link.reg1:reg',0);for(let i=0;i<40;i++){S.stick(i%2?1:-1,0,0,1);S.advance(500)}`, 'ciśnienia', `S.item('reg1:shutoff',1)`);
+    const q = await P.js(`(()=>{const m=G.moduly('rcs_quad')[0].id;wyjmij(m);G.reka='rcs_quad';postaw(G.wolne()[0]);return G.moduly('rcs_quad').map(m=>m.ports.gas).join()})()`); console.log('rury bloków', q); if (new Set(q.split(',')).size !== 1) kod = 1;
+    await P.js(`S.place(-38,3,-20)`); await P.js(`G.lotDuzy=true;pasek()`); const a = await P.js('[G.poza.vx,G.poza.vz]'); await P.klawisz('KeyD', 2500); const b = await P.js('[G.poza.vx,G.poza.vz]'); console.log('D przy -20 stopniach', b); if (!(b[0] > .1 && Math.abs(b[1]) < .25 * b[0])) kod = 1; await P.zdjecie('build/g.png');
+  } catch (e) { kod = 1; console.log(e.message); } if (P.bledy.length) { kod = 1; console.log(P.bledy); } console.log(kod ? 'ŹLE' : 'dobrze'); await P.koniec(); process.exit(kod); })();

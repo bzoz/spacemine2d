@@ -74,7 +74,7 @@ def main():
             p = B / "sim.js" if m[1] == "sim.js" else TU / "src" / m[1]
             return "<script>\n" + p.read_text(encoding="utf-8").replace("</script", "<\\/script") + "\n</script>"
         s = re.sub(r'<script src="(.+?)"></script>', skrypt, s)
-        (B / "spacemine2d.html").write_text(s, encoding="utf-8")
+        (B / os.environ.get("PLIK", "spacemine2d.html")).write_text(s, encoding="utf-8")
         print("build/spacemine2d.html", round(len(s) / 1e6, 1), "MB")
     print(f"{len(prace)} plików C++, {time.time() - t0:.0f} s")
 

@@ -13,6 +13,7 @@ canvas{display:block}
 #misja h2{margin:2px 0 8px;font-size:19px;line-height:1.2;text-wrap:balance}
 #misja p{margin:0 0 8px}
 #misja .rada{color:var(--bursztyn)}
+#pomoc{color:var(--czerwony)}#pomoc:empty{display:none}
 #sklad{padding:12px 16px 20px;overflow:auto;flex:1}
 #sklad h3,#panel h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--cichy)}
 #sklad h3:first-child{margin-top:0}
@@ -46,7 +47,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--druk);outline-
 #pasek{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
 #pasek>*{pointer-events:auto}#pasek .odstep{flex:1;pointer-events:none}
 #dymek{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--kreska);border-radius:4px;padding:5px 9px;font-size:13px;max-width:280px;white-space:pre-line}
-#komunikat{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;border-radius:4px;padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
+#komunikat{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);background:#000c;border-radius:4px;padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
 #komunikat.wl{opacity:1}
 #start{position:fixed;inset:0;background:var(--tlo);display:grid;place-content:center;padding:24px;overflow:auto}
 #start .srodek{width:min(760px,90vw)}
@@ -56,4 +57,5 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--druk);outline-
 #start .misje button{display:grid;grid-template-columns:1fr auto;gap:2px 20px;text-align:left;background:var(--plyta);border:1px solid var(--kreska);border-radius:6px;padding:14px 18px;cursor:pointer}
 #start .misje button:hover{border-color:var(--bursztyn)}
 #start .misje b{font-size:20px}#start .misje span{color:var(--cichy)}#start .misje small{grid-row:1;grid-column:2;color:var(--bursztyn);align-self:center}
+@media(max-width:1400px){#gra{grid-template-columns:250px minmax(0,1fr) 300px}#maly{width:300px;height:190px}.przyc{padding:6px 9px}}
 @media(max-width:1150px){#gra{grid-template-columns:240px minmax(0,1fr) 290px}#maly{width:290px;height:190px}}

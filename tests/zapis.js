@@ -1,0 +1,6 @@
+// Zapis i "Graj dalej": po powrocie do menu statek ma być w tym samym miejscu i stanie.
+(async () => { const P = await require('./przegladarka.js')({misja: 'dok'}); let kod = 0;
+  const st = `JSON.stringify({x:+G.poza.x.toFixed(1),z:+G.poza.z.toFixed(1),kat:+G.poza.kat.toFixed(1),azot:+G.azot().toFixed(0),zyro:G.v('gyros.ready'),tryb:G.v('autopilot.mode'),g2:+S.get('node.G2.bar').toFixed(0),swiatlo:S.get('light.s1.lit'),plik:G.plik.modules.length})`;
+  try { await P.az(`!!(window.G&&G.krok)`, 40000); await P.klawisz('KeyE', 2500); await P.spij(2500); const a = await P.js(st); await P.js('menu()'); await P.spij(200); await P.zdjecie('build/menu.png');
+    await P.js(`document.querySelector('.misje button').click()`); await P.spij(300); await P.az(`document.getElementById('start').style.display==='none'`, 20000); await P.spij(400); const b = await P.js(st); console.log(a + '\n' + b); const A = JSON.parse(a), B = JSON.parse(b); for (const k in A) if (Math.abs(A[k] - B[k]) > .11) { kod = 1; console.log('różni się', k); } await P.klawisz('KeyD', 800); const v = await P.js('G.poza.vx'); console.log('lata dalej', v); if (!(v > .02)) kod = 1;
+  } catch (e) { kod = 1; console.log(e.message); } if (P.bledy.length) { kod = 1; console.log(P.bledy); } console.log(kod ? 'ŹLE' : 'dobrze'); await P.koniec(); process.exit(kod); })();

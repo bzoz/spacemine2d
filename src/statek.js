@@ -22,13 +22,17 @@ function miejsce(id) {                                 // prostokąt gniazda alb
   if ((m = /^stick\.(left|right)$/.exec(id))) return {x: LX + CW * 5 + (m[1] === 'left' ? 6 : 58), y: WIERSZE.korytarz.y + 8, w: 48, h: KOR - 16};
   if ((m = /^rcs\.(aft|fwd)\.(top|bottom|left|right)$/.exec(id))) {
     const gora = m[2] === 'top' || m[2] === 'left', bok = m[2] === 'left' || m[2] === 'right';
-    const x = xm(m[1] === 'aft' ? -2.45 : .55) + (bok ? 74 : 0);
+    const x = xm(m[1] === 'aft' ? -2.45 : .55) + (bok ? 104 : 0);
     return {x, y: gora ? 22 : WIERSZE.dol + 14, w: 62, h: 42};
   }
   return null;
 }
 function kom(k, w) { return {x: LX + k * CW + 5, y: w.y + 4, w: CW - 26, h: w.h - 8}; }
-const liniaY = l => WIERSZE[l.magistrala] ? WIERSZE[l.magistrala].y + 5 + (l.lane || 0) * 4.4 : 0;
+function liniaY(l) {                                   // im mniej linii w kanale, tym większe odstępy: łatwiej trafić
+  const w = WIERSZE[l.magistrala]; if (!w) return 0;
+  const t = G.plik.lines.filter(x => x.magistrala === l.magistrala).map(x => x.lane || 0).sort((a, b) => a - b), od = Math.min(11, 30 / Math.max(1, t.length - 1));
+  return w.y + BAND / 2 + (t.indexOf(l.lane || 0) - (t.length - 1) / 2) * od;
+}
 
 function gniazdaPortow(G, m) {                         // punkty przyłączy modułu
   const r = miejsce(m.slot || m.mount), typ = G.typ(m.type); if (!r || !typ) return [];
@@ -105,11 +109,11 @@ function rysujStatek(c, w, h, G, maly) {
     c.save(); c.beginPath(); c.rect(r.x, r.y, r.w - 2, r.h); c.clip();
     c.fillStyle = '#1b2026'; c.textAlign = 'left';
     const waski = r.w < 60, nazwa = (G.typ(m.type).short || m.id).replace('_', ' ');
-    c.font = `600 ${waski ? 9.5 : 12}px Bahnschrift, sans-serif`; c.fillText(nazwa, r.x + 6, r.y + 15, r.w - 12);
+    c.font = `600 ${waski ? (maly ? 9.5 : Math.max(9.5, 9.5 / s)) : (maly ? 12 : Math.max(12, 11 / s))}px Bahnschrift, sans-serif`; c.fillText(nazwa, r.x + 6, r.y + 15, r.w - 12);
     const lamp = st === 'zle' ? (puls > .4 ? '#ff4b36' : '#5a1a12') : st === 'wl' ? '#46b85a' : '#59605f';
     c.fillStyle = lamp; c.beginPath(); c.arc(r.x + 11, r.y + r.h - 11, 5, 0, 7); c.fill();
     const o = G.odczyt(m); if (o) { c.fillStyle = '#151b20'; c.beginPath(); c.roundRect(r.x + (waski ? 5 : 22), r.y + r.h - (waski ? 34 : 21), r.w - (waski ? 14 : 34), 16, 2); c.fill(); if (o.u != null) { c.fillStyle = '#4b7d55'; c.fillRect(r.x + (waski ? 6 : 23), r.y + r.h - (waski ? 33 : 20), (r.w - (waski ? 16 : 36)) * o.u, 14); }
-      c.fillStyle = '#f3ecd4'; c.font = `${waski ? 9 : 11}px Bahnschrift, sans-serif`; c.fillText(o.t, r.x + (waski ? 8 : 27), r.y + r.h - (waski ? 22 : 9)); }
+      c.fillStyle = '#f3ecd4'; c.font = `${waski ? (maly ? 9 : Math.max(9, 9 / s)) : (maly ? 11 : Math.max(11, 11 / s))}px Bahnschrift, sans-serif`; c.fillText(o.t, r.x + (waski ? 8 : 27), r.y + r.h - (waski ? 22 : 9)); }
     c.restore();
   }
   for (const m of G.plik.modules) if (!m.mount) for (const g of gniazdaPortow(G, m)) {

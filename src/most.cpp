@@ -174,6 +174,19 @@ EMSCRIPTEN_KEEPALIVE const char* most_faults(const char* module, int fix) {
     } catch (const std::exception&) { return give(""); }
 }
 
+// Zapis gry: stan wszystkich układów. Miejsce i ruch statku zapisuje strona (most_pose, most_place).
+EMSCRIPTEN_KEEPALIVE const char* most_state() {
+    try { return give(json::dump(ship_state(W->ship, false))); } catch (const std::exception& e) { return fail(e); }
+}
+EMSCRIPTEN_KEEPALIVE int most_apply(const char* text) {
+    const RigidBodyState at = W->ship.state;
+    int ok = 1;
+    try { apply_ship_state(W->ship, json::parse(text)); } catch (const std::exception&) { ok = 0; }
+    W->ship.state = at;
+    W->ship.docking.state = Ship::Docking::State::Free;
+    return ok;
+}
+
 EMSCRIPTEN_KEEPALIVE void most_stick(double x, double z, double pitch_up, int screen) {
     want_.translate = {x, 0, z};
     want_.rotate = {0, -pitch_up, 0};
@@ -186,7 +199,11 @@ EMSCRIPTEN_KEEPALIVE void most_advance(int ms) {
         if (screen_) {
             const Frame f = frame();
             const Vec3 b = W->ship.state.orientation.unrotate(f.x * want_.translate.x + f.z * want_.translate.z);
-            c.translate = {b.x, 0, b.z};
+            // Dysze są tylko włączone albo wyłączone, więc skos do osi statku dzielimy czasem: słabsza oś pulsuje.
+            const double m = std::max({std::fabs(b.x), std::fabs(b.z), 1e-9});
+            const double faza = std::fmod(W->time, 0.2) / 0.2;
+            const auto os = [&](double v) { return std::fabs(v) / m > faza + 0.04 ? std::copysign(1.0, v) : 0.0; };
+            c.translate = std::fabs(b.x) + std::fabs(b.z) > 0.1 ? Vec3{os(b.x), 0, os(b.z)} : Vec3{};
         }
         W->ship.stick = c;
         const int n = std::min(10, ms - done);
@@ -194,6 +211,8 @@ EMSCRIPTEN_KEEPALIVE void most_advance(int ms) {
         flatten();
     }
 }
+
+EMSCRIPTEN_KEEPALIVE void most_undock() { W->ship.docking.release = true; }
 
 // Statek `ahead` m wzdłuż orbity i `up` m nad stacją, nos pod kątem `pitch` (stopnie), w spoczynku.
 EMSCRIPTEN_KEEPALIVE void most_place(double ahead, double up, double pitch) {
