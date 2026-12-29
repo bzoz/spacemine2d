@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacemine 2D</title>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<div id="gra">
+  <aside id="lewa">
+    <section id="misja"></section>
+    <section id="sklad"></section>
+  </aside>
+  <main>
+    <canvas id="duzy"></canvas>
+    <div id="pasek"></div>
+    <div id="dymek" hidden></div>
+    <div id="komunikat" role="status"></div>
+  </main>
+  <aside id="prawa">
+    <canvas id="maly" title="Zamień widoki (M)"></canvas>
+    <section id="panel"></section>
+  </aside>
+</div>
+<div id="start"><p>Wczytuję statek…</p></div>
+<script src="sim.js"></script>
+<script src="misje.js"></script>
+<script src="statek.js"></script>
+<script src="lot.js"></script>
+<script src="gra.js"></script>
+</body>
+</html>

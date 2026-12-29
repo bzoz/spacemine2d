@@ -1,0 +1,4 @@
+// node tests/zdjecia.js <misja> <plik.png> [wyrażenie js przed zdjęciem]
+(async () => { const P = await require('./przegladarka.js')({misja: process.argv[2] === '-' ? '' : process.argv[2], w: +process.env.W || 1600, h: +process.env.H || 900});
+  try { console.log('gra', process.argv[2] === '-' ? await P.az(`document.querySelector('.misje')`) : await P.az(`!!(window.G&&G.poza)&&document.getElementById('start').style.display==='none'`, 40000)); if (process.argv[4]) console.log(await P.js(process.argv[4])); await P.spij(700); await P.zdjecie(process.argv[3]); console.log('klatki/s', await P.js(`new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>1000?r(n):requestAnimationFrame(f)};f()})`)); } catch (e) { console.log('BŁĄD', e.message); }
+  console.log('błędy:', P.bledy); await P.koniec(); process.exit(0); })();
